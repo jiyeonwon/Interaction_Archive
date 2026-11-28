@@ -3,6 +3,7 @@ const archiveHome = document.querySelector(".archive-home");
 const projectButtons = [...document.querySelectorAll(".project-link")];
 const projectFrame = document.querySelector(".project-frame");
 const projectView = document.querySelector(".archive-stage");
+const scatterBack = document.querySelector(".scatter-back");
 
 const projects = {
   counterweight: {
@@ -20,7 +21,7 @@ const projects = {
   },
   scatter: {
     title: "SCATTER!",
-    src: "./scatter/index.html?v=22#home"
+    src: "./scatter/index.html?v=23#home"
   }
 };
 
@@ -130,6 +131,7 @@ window.addEventListener("message", (event) => {
 });
 
 archiveHome.addEventListener("click", () => closeProject({ focusTarget: archiveHome }));
+scatterBack.addEventListener("click", () => closeProject({ focusTarget: projectButtons.find((button) => button.dataset.project === "scatter") }));
 
 window.addEventListener("hashchange", () => {
   const projectId = window.location.hash.slice(1);

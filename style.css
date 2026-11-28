@@ -186,6 +186,42 @@ body {
   display: none;
 }
 
+.scatter-back {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 30;
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: #000;
+  font: 600 12px/1 "Inter", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.scatter-back:hover {
+  opacity: .62;
+}
+
+.scatter-back:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: 2px;
+}
+
+.archive-screen.has-scatter-project .scatter-back {
+  display: block;
+}
+
+@media (max-width: 1366px) and (pointer: coarse) {
+  .scatter-back {
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+  }
+}
+
 .archive-screen.has-scatter-project .archive-stage {
   display: block;
   padding: 0;
