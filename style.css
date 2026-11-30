@@ -509,9 +509,8 @@ body.project-open:has(.archive-screen.has-scatter-project) {
 .tarae-video {
   background: #000;
   opacity: 1;
-  filter: brightness(1.18) contrast(1.03);
+  filter: none;
   mix-blend-mode: normal;
-  isolation: isolate;
 }
 
 .tarae-video-center-play {

@@ -139,6 +139,9 @@ function openTaraePresentation(projectButton, { updateHash = true } = {}) {
   activeProjectId = "tarae";
   taraeView.hidden = false;
   taraeView.setAttribute("aria-hidden", "false");
+  if (taraeVideo?.readyState === HTMLMediaElement.HAVE_NOTHING) {
+    taraeVideo.load();
+  }
   archiveScreen.setAttribute("aria-hidden", "true");
   document.body.classList.add("tarae-open");
   taraeView.scrollTo({ top: 0, left: 0, behavior: "auto" });
