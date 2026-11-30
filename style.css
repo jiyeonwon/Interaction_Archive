@@ -490,6 +490,7 @@ body.project-open:has(.archive-screen.has-scatter-project) {
 }
 
 .tarae-document img,
+.tarae-video-shell,
 .tarae-video {
   display: block;
   width: 100%;
@@ -499,8 +500,69 @@ body.project-open:has(.archive-screen.has-scatter-project) {
   border: 0;
 }
 
+.tarae-video-shell {
+  position: relative;
+  line-height: normal;
+  background: #000;
+}
+
 .tarae-video {
   background: #000;
+  opacity: 1;
+  filter: none;
+  mix-blend-mode: normal;
+  isolation: isolate;
+}
+
+.tarae-video-controls {
+  position: absolute;
+  left: clamp(14px, 1.25vw, 24px);
+  bottom: clamp(12px, 1.041667vw, 20px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #fff;
+  font: 400 13px/1 "Inter", Arial, sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+}
+
+.tarae-video-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tarae-video-toggle:hover,
+.tarae-video-toggle:focus-visible {
+  opacity: .62;
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tarae-video-volume-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.tarae-video-volume {
+  width: clamp(88px, 7.8125vw, 150px);
+  margin: 0;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.tarae-video-volume:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 3px;
 }
 
 .tarae-back {

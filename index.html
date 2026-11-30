@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anta&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
   <script src="./p5.min.js"></script>
   <script src="sketch.js"></script>
-  <script src="script.js?v=25" defer></script>
+  <script src="script.js?v=26" defer></script>
 </head>
 <body>
   <main class="archive-screen" aria-labelledby="archive-title">
@@ -99,17 +99,25 @@
       <img src="assets/tarae/tarae-04.png" alt="" width="1920" height="4096" loading="eager" decoding="async">
       <img src="assets/tarae/tarae-05.png" alt="" width="1920" height="4096" loading="eager" decoding="async">
       <img src="assets/tarae/tarae-06.png" alt="" width="1920" height="2570" loading="eager" decoding="async">
-      <video
-        class="tarae-video"
-        src="assets/tarae/tarae-screen-recording.mp4"
-        width="1800"
-        height="1080"
-        muted
-        playsinline
-        controls
-        preload="metadata"
-        aria-label="TARAE 웹사이트 작동 화면 녹화"
-      ></video>
+      <div class="tarae-video-shell">
+        <video
+          class="tarae-video"
+          src="assets/tarae/tarae-screen-recording.mp4"
+          width="1800"
+          height="1080"
+          muted
+          playsinline
+          preload="metadata"
+          aria-label="TARAE 웹사이트 작동 화면 녹화"
+        ></video>
+        <div class="tarae-video-controls" aria-label="영상 재생 컨트롤">
+          <button class="tarae-video-toggle" type="button" aria-label="영상 일시 정지">Pause</button>
+          <label class="tarae-video-volume-label">
+            <span>Volume</span>
+            <input class="tarae-video-volume" type="range" min="0" max="1" step="0.05" value="0" aria-label="영상 음량">
+          </label>
+        </div>
+      </div>
     </div>
   </section>
 </body>

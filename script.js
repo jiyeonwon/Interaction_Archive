@@ -7,6 +7,8 @@ const scatterBack = document.querySelector(".scatter-back");
 const taraeView = document.querySelector(".tarae-view");
 const taraeBack = document.querySelector(".tarae-back");
 const taraeVideo = document.querySelector(".tarae-video");
+const taraeVideoToggle = document.querySelector(".tarae-video-toggle");
+const taraeVideoVolume = document.querySelector(".tarae-video-volume");
 
 const projects = {
   counterweight: {
@@ -101,6 +103,23 @@ function observeTaraeVideo() {
   });
 
   taraeVideoObserver.observe(taraeVideo);
+}
+
+function syncTaraeVideoControls() {
+  if (!taraeVideo || !taraeVideoToggle) return;
+  const isPaused = taraeVideo.paused;
+  taraeVideoToggle.textContent = isPaused ? "Play" : "Pause";
+  taraeVideoToggle.setAttribute("aria-label", isPaused ? "영상 재생" : "영상 일시 정지");
+}
+
+function toggleTaraeVideoPlayback() {
+  if (!taraeVideo) return;
+  if (taraeVideo.paused) {
+    const playAttempt = taraeVideo.play();
+    playAttempt?.catch(() => {});
+    return;
+  }
+  taraeVideo.pause();
 }
 
 function openTaraePresentation(projectButton, { updateHash = true } = {}) {
@@ -233,6 +252,16 @@ window.addEventListener("message", (event) => {
 archiveHome.addEventListener("click", () => closeProject({ focusTarget: archiveHome }));
 scatterBack.addEventListener("click", () => closeProject({ focusTarget: projectButtons.find((button) => button.dataset.project === "scatter") }));
 taraeBack.addEventListener("click", () => closeTaraePresentation({ focusTarget: projectButtons.find((button) => button.dataset.project === "tarae") }));
+taraeVideo?.addEventListener("click", toggleTaraeVideoPlayback);
+taraeVideoToggle?.addEventListener("click", toggleTaraeVideoPlayback);
+taraeVideo?.addEventListener("play", syncTaraeVideoControls);
+taraeVideo?.addEventListener("pause", syncTaraeVideoControls);
+taraeVideoVolume?.addEventListener("input", () => {
+  const volume = Number(taraeVideoVolume.value);
+  taraeVideo.volume = volume;
+  taraeVideo.muted = volume === 0;
+});
+syncTaraeVideoControls();
 
 window.addEventListener("hashchange", () => {
   const projectId = window.location.hash.slice(1);
