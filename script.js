@@ -41,6 +41,8 @@ let scatterResizeFrame = 0;
 let taraeTransitionTimer = 0;
 let archiveScrollPosition = { left: 0, top: 0 };
 let taraeVideoObserver = null;
+let taraeVideoPlaybackTimer = 0;
+let taraeVideoWantsPlayback = false;
 
 function usesTabletScatterLayout() {
   return activeProjectId === "scatter" && navigator.maxTouchPoints > 0 &&
@@ -87,16 +89,51 @@ function resetEmbeddedProject() {
   projectFrame.style.removeProperty("height");
 }
 
+function getTaraeVideoBufferedAhead() {
+  if (!taraeVideo) return 0;
+  const currentTime = taraeVideo.currentTime;
+  for (let index = 0; index < taraeVideo.buffered.length; index += 1) {
+    if (currentTime >= taraeVideo.buffered.start(index) - .05 &&
+        currentTime <= taraeVideo.buffered.end(index) + .05) {
+      return Math.max(0, taraeVideo.buffered.end(index) - currentTime);
+    }
+  }
+  return 0;
+}
+
+function playTaraeVideoWhenBuffered() {
+  window.clearTimeout(taraeVideoPlaybackTimer);
+  if (!taraeVideo || !taraeVideoWantsPlayback || activeProjectId !== "tarae") return;
+
+  const bufferedAhead = getTaraeVideoBufferedAhead();
+  const remainingTime = Number.isFinite(taraeVideo.duration)
+    ? Math.max(0, taraeVideo.duration - taraeVideo.currentTime)
+    : Infinity;
+  const hasStableBuffer = taraeVideo.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA &&
+    (taraeVideo.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA ||
+      bufferedAhead >= Math.min(8, remainingTime));
+
+  if (hasStableBuffer) {
+    const playAttempt = taraeVideo.play();
+    playAttempt?.catch(() => {});
+    return;
+  }
+
+  taraeVideoPlaybackTimer = window.setTimeout(playTaraeVideoWhenBuffered, 120);
+}
+
 function observeTaraeVideo() {
   if (!taraeVideo || taraeVideoObserver) return;
 
   taraeVideoObserver = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting && activeProjectId === "tarae") {
-      const playAttempt = taraeVideo.play();
-      playAttempt?.catch(() => {});
+      taraeVideoWantsPlayback = true;
+      playTaraeVideoWhenBuffered();
       return;
     }
 
+    taraeVideoWantsPlayback = false;
+    window.clearTimeout(taraeVideoPlaybackTimer);
     taraeVideo.pause();
   }, {
     root: taraeView,
@@ -158,6 +195,8 @@ function openTaraePresentation(projectButton, { updateHash = true } = {}) {
 
 function closeTaraePresentation({ focusTarget, updateHash = true } = {}) {
   clearTimeout(taraeTransitionTimer);
+  taraeVideoWantsPlayback = false;
+  window.clearTimeout(taraeVideoPlaybackTimer);
   taraeVideo?.pause();
   taraeView.classList.remove("is-visible");
   taraeView.setAttribute("aria-hidden", "true");
