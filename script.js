@@ -9,6 +9,7 @@ const taraeBack = document.querySelector(".tarae-back");
 const taraeVideo = document.querySelector(".tarae-video");
 const taraeVideoToggle = document.querySelector(".tarae-video-toggle");
 const taraeVideoVolume = document.querySelector(".tarae-video-volume");
+const taraeVideoCenterPlay = document.querySelector(".tarae-video-center-play");
 
 const projects = {
   counterweight: {
@@ -110,6 +111,8 @@ function syncTaraeVideoControls() {
   const isPaused = taraeVideo.paused;
   taraeVideoToggle.textContent = isPaused ? "Play" : "Pause";
   taraeVideoToggle.setAttribute("aria-label", isPaused ? "영상 재생" : "영상 일시 정지");
+  taraeVideoCenterPlay?.classList.toggle("is-hidden", !isPaused);
+  taraeVideoCenterPlay?.setAttribute("aria-hidden", String(!isPaused));
 }
 
 function toggleTaraeVideoPlayback() {
@@ -254,6 +257,7 @@ scatterBack.addEventListener("click", () => closeProject({ focusTarget: projectB
 taraeBack.addEventListener("click", () => closeTaraePresentation({ focusTarget: projectButtons.find((button) => button.dataset.project === "tarae") }));
 taraeVideo?.addEventListener("click", toggleTaraeVideoPlayback);
 taraeVideoToggle?.addEventListener("click", toggleTaraeVideoPlayback);
+taraeVideoCenterPlay?.addEventListener("click", toggleTaraeVideoPlayback);
 taraeVideo?.addEventListener("play", syncTaraeVideoControls);
 taraeVideo?.addEventListener("pause", syncTaraeVideoControls);
 taraeVideoVolume?.addEventListener("input", () => {

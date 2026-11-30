@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anta&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=30">
   <script src="./p5.min.js"></script>
   <script src="sketch.js"></script>
-  <script src="script.js?v=26" defer></script>
+  <script src="script.js?v=27" defer></script>
 </head>
 <body>
   <main class="archive-screen" aria-labelledby="archive-title">
@@ -110,6 +110,11 @@
           preload="metadata"
           aria-label="TARAE 웹사이트 작동 화면 녹화"
         ></video>
+        <button class="tarae-video-center-play" type="button" aria-label="영상 재생">
+          <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+            <path d="M17 11.5 38 24 17 36.5Z" fill="currentColor"></path>
+          </svg>
+        </button>
         <div class="tarae-video-controls" aria-label="영상 재생 컨트롤">
           <button class="tarae-video-toggle" type="button" aria-label="영상 일시 정지">Pause</button>
           <label class="tarae-video-volume-label">

@@ -514,6 +514,44 @@ body.project-open:has(.archive-screen.has-scatter-project) {
   isolation: isolate;
 }
 
+.tarae-video-center-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f5e4c4;
+  place-items: center;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .18s ease, visibility 0s linear;
+}
+
+.tarae-video-center-play svg {
+  display: block;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .75));
+}
+
+.tarae-video-center-play:hover,
+.tarae-video-center-play:focus-visible {
+  outline: none;
+  opacity: .68;
+}
+
+.tarae-video-center-play.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, .18s;
+}
+
 .tarae-video-controls {
   position: absolute;
   left: clamp(14px, 1.25vw, 24px);
