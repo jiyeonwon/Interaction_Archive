@@ -508,7 +508,7 @@ body.project-open:has(.archive-screen.has-scatter-project) {
   margin: 0;
   padding: 0 8px;
   border: 0;
-  background: #000;
+  background: transparent;
   color: #fff;
   font: 400 clamp(14px, .833333vw, 16px)/1.4 "Inter", Arial, sans-serif;
   text-align: left;
