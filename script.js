@@ -7,8 +7,6 @@ const scatterBack = document.querySelector(".scatter-back");
 const taraeView = document.querySelector(".tarae-view");
 const taraeBack = document.querySelector(".tarae-back");
 const taraeVideo = document.querySelector(".tarae-video");
-const taraeVideoToggle = document.querySelector(".tarae-video-toggle");
-const taraeVideoVolume = document.querySelector(".tarae-video-volume");
 const taraeVideoCenterPlay = document.querySelector(".tarae-video-center-play");
 
 const projects = {
@@ -41,8 +39,6 @@ let scatterResizeFrame = 0;
 let taraeTransitionTimer = 0;
 let archiveScrollPosition = { left: 0, top: 0 };
 let taraeVideoObserver = null;
-let taraeVideoPlaybackTimer = 0;
-let taraeVideoWantsPlayback = false;
 
 function usesTabletScatterLayout() {
   return activeProjectId === "scatter" && navigator.maxTouchPoints > 0 &&
@@ -89,52 +85,11 @@ function resetEmbeddedProject() {
   projectFrame.style.removeProperty("height");
 }
 
-function getTaraeVideoBufferedAhead() {
-  if (!taraeVideo) return 0;
-  const currentTime = taraeVideo.currentTime;
-  for (let index = 0; index < taraeVideo.buffered.length; index += 1) {
-    if (currentTime >= taraeVideo.buffered.start(index) - .05 &&
-        currentTime <= taraeVideo.buffered.end(index) + .05) {
-      return Math.max(0, taraeVideo.buffered.end(index) - currentTime);
-    }
-  }
-  return 0;
-}
-
-function playTaraeVideoWhenBuffered() {
-  window.clearTimeout(taraeVideoPlaybackTimer);
-  if (!taraeVideo || !taraeVideoWantsPlayback || activeProjectId !== "tarae") return;
-
-  const bufferedAhead = getTaraeVideoBufferedAhead();
-  const remainingTime = Number.isFinite(taraeVideo.duration)
-    ? Math.max(0, taraeVideo.duration - taraeVideo.currentTime)
-    : Infinity;
-  const hasStableBuffer = taraeVideo.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA &&
-    (taraeVideo.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA ||
-      bufferedAhead >= Math.min(8, remainingTime));
-
-  if (hasStableBuffer) {
-    const playAttempt = taraeVideo.play();
-    playAttempt?.catch(() => {});
-    return;
-  }
-
-  taraeVideoPlaybackTimer = window.setTimeout(playTaraeVideoWhenBuffered, 120);
-}
-
 function observeTaraeVideo() {
   if (!taraeVideo || taraeVideoObserver) return;
 
   taraeVideoObserver = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && activeProjectId === "tarae") {
-      taraeVideoWantsPlayback = true;
-      playTaraeVideoWhenBuffered();
-      return;
-    }
-
-    taraeVideoWantsPlayback = false;
-    window.clearTimeout(taraeVideoPlaybackTimer);
-    taraeVideo.pause();
+    if (!entry.isIntersecting || activeProjectId !== "tarae") taraeVideo.pause();
   }, {
     root: taraeView,
     threshold: .1
@@ -143,23 +98,16 @@ function observeTaraeVideo() {
   taraeVideoObserver.observe(taraeVideo);
 }
 
-function syncTaraeVideoControls() {
-  if (!taraeVideo || !taraeVideoToggle) return;
-  const isPaused = taraeVideo.paused;
-  taraeVideoToggle.textContent = isPaused ? "Play" : "Pause";
-  taraeVideoToggle.setAttribute("aria-label", isPaused ? "영상 재생" : "영상 일시 정지");
-  taraeVideoCenterPlay?.classList.toggle("is-hidden", !isPaused);
-  taraeVideoCenterPlay?.setAttribute("aria-hidden", String(!isPaused));
+function syncTaraeVideoPlayButton() {
+  if (!taraeVideo || !taraeVideoCenterPlay) return;
+  const isVisible = taraeVideo.paused && !taraeVideo.ended;
+  taraeVideoCenterPlay.classList.toggle("is-hidden", !isVisible);
+  taraeVideoCenterPlay.setAttribute("aria-hidden", String(!isVisible));
 }
 
-function toggleTaraeVideoPlayback() {
-  if (!taraeVideo) return;
-  if (taraeVideo.paused) {
-    const playAttempt = taraeVideo.play();
-    playAttempt?.catch(() => {});
-    return;
-  }
-  taraeVideo.pause();
+function playTaraeVideo() {
+  const playAttempt = taraeVideo?.play();
+  playAttempt?.catch(() => {});
 }
 
 function openTaraePresentation(projectButton, { updateHash = true } = {}) {
@@ -195,8 +143,6 @@ function openTaraePresentation(projectButton, { updateHash = true } = {}) {
 
 function closeTaraePresentation({ focusTarget, updateHash = true } = {}) {
   clearTimeout(taraeTransitionTimer);
-  taraeVideoWantsPlayback = false;
-  window.clearTimeout(taraeVideoPlaybackTimer);
   taraeVideo?.pause();
   taraeView.classList.remove("is-visible");
   taraeView.setAttribute("aria-hidden", "true");
@@ -297,17 +243,11 @@ window.addEventListener("message", (event) => {
 archiveHome.addEventListener("click", () => closeProject({ focusTarget: archiveHome }));
 scatterBack.addEventListener("click", () => closeProject({ focusTarget: projectButtons.find((button) => button.dataset.project === "scatter") }));
 taraeBack.addEventListener("click", () => closeTaraePresentation({ focusTarget: projectButtons.find((button) => button.dataset.project === "tarae") }));
-taraeVideo?.addEventListener("click", toggleTaraeVideoPlayback);
-taraeVideoToggle?.addEventListener("click", toggleTaraeVideoPlayback);
-taraeVideoCenterPlay?.addEventListener("click", toggleTaraeVideoPlayback);
-taraeVideo?.addEventListener("play", syncTaraeVideoControls);
-taraeVideo?.addEventListener("pause", syncTaraeVideoControls);
-taraeVideoVolume?.addEventListener("input", () => {
-  const volume = Number(taraeVideoVolume.value);
-  taraeVideo.volume = volume;
-  taraeVideo.muted = volume === 0;
-});
-syncTaraeVideoControls();
+taraeVideoCenterPlay?.addEventListener("click", playTaraeVideo);
+taraeVideo?.addEventListener("play", syncTaraeVideoPlayButton);
+taraeVideo?.addEventListener("pause", syncTaraeVideoPlayButton);
+taraeVideo?.addEventListener("ended", syncTaraeVideoPlayButton);
+syncTaraeVideoPlayButton();
 
 window.addEventListener("hashchange", () => {
   const projectId = window.location.hash.slice(1);

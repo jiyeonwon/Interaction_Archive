@@ -507,6 +507,7 @@ body.project-open:has(.archive-screen.has-scatter-project) {
 }
 
 .tarae-video {
+  aspect-ratio: 5 / 3;
   background: #000;
   opacity: 1;
   filter: none;
@@ -518,30 +519,29 @@ body.project-open:has(.archive-screen.has-scatter-project) {
   top: 50%;
   left: 50%;
   z-index: 3;
-  display: grid;
   width: 72px;
   height: 72px;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #f5e4c4;
-  place-items: center;
+  color: #fff;
   cursor: pointer;
   transform: translate(-50%, -50%);
-  opacity: 1;
-  visibility: visible;
   transition: opacity .18s ease, visibility 0s linear;
 }
 
 .tarae-video-center-play svg {
   display: block;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .75));
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .65));
 }
 
-.tarae-video-center-play:hover,
+.tarae-video-center-play:hover {
+  opacity: .72;
+}
+
 .tarae-video-center-play:focus-visible {
-  outline: none;
-  opacity: .68;
+  outline: 2px solid #fff;
+  outline-offset: 5px;
 }
 
 .tarae-video-center-play.is-hidden {
@@ -549,57 +549,6 @@ body.project-open:has(.archive-screen.has-scatter-project) {
   visibility: hidden;
   pointer-events: none;
   transition-delay: 0s, .18s;
-}
-
-.tarae-video-controls {
-  position: absolute;
-  left: clamp(14px, 1.25vw, 24px);
-  bottom: clamp(12px, 1.041667vw, 20px);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  color: #fff;
-  font: 400 13px/1 "Inter", Arial, sans-serif;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
-}
-
-.tarae-video-toggle {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.tarae-video-toggle:hover,
-.tarae-video-toggle:focus-visible {
-  opacity: .62;
-  outline: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.tarae-video-volume-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-}
-
-.tarae-video-volume {
-  width: clamp(88px, 7.8125vw, 150px);
-  margin: 0;
-  accent-color: #fff;
-  cursor: pointer;
-}
-
-.tarae-video-volume:focus-visible {
-  outline: 1px solid #fff;
-  outline-offset: 3px;
 }
 
 .tarae-back {

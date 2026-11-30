@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anta&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
   <script src="./p5.min.js"></script>
   <script src="sketch.js"></script>
-  <script src="script.js?v=29" defer></script>
+  <script src="script.js?v=30" defer></script>
 </head>
 <body>
   <main class="archive-screen" aria-labelledby="archive-title">
@@ -102,26 +102,23 @@
       <div class="tarae-video-shell">
         <video
           class="tarae-video"
-          src="assets/tarae/tarae-screen-recording.mp4"
-          width="1800"
-          height="1080"
-          muted
+          width="1440"
+          height="864"
+          controls
           playsinline
-          preload="auto"
+          preload="metadata"
+          poster="assets/tarae/tarae-video-poster.jpg"
           aria-label="TARAE 웹사이트 작동 화면 녹화"
-        ></video>
+        >
+          <source src="assets/tarae/video-hls/stream.m3u8" type="application/vnd.apple.mpegurl">
+          <source src="assets/tarae/tarae-screen-recording.mp4?v=2" type="video/mp4">
+        </video>
         <button class="tarae-video-center-play" type="button" aria-label="영상 재생">
-          <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
-            <path d="M17 11.5 38 24 17 36.5Z" fill="currentColor"></path>
+          <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+            <circle cx="36" cy="36" r="33" fill="rgba(0, 0, 0, .3)" stroke="currentColor" stroke-width="2"></circle>
+            <path d="M30 24.5 50 36 30 47.5Z" fill="currentColor"></path>
           </svg>
         </button>
-        <div class="tarae-video-controls" aria-label="영상 재생 컨트롤">
-          <button class="tarae-video-toggle" type="button" aria-label="영상 일시 정지">Pause</button>
-          <label class="tarae-video-volume-label">
-            <span>Volume</span>
-            <input class="tarae-video-volume" type="range" min="0" max="1" step="0.05" value="0" aria-label="영상 음량">
-          </label>
-        </div>
       </div>
     </div>
   </section>
