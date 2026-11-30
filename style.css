@@ -521,8 +521,8 @@ body.project-open:has(.archive-screen.has-scatter-project) {
 }
 
 .tarae-back:focus-visible {
-  outline: 1px solid #fff;
-  outline-offset: 3px;
+  outline: none;
+  opacity: .62;
 }
 
 body.tarae-open {
