@@ -489,13 +489,18 @@ body.project-open:has(.archive-screen.has-scatter-project) {
   background: #000;
 }
 
-.tarae-document img {
+.tarae-document img,
+.tarae-video {
   display: block;
   width: 100%;
   height: auto;
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.tarae-video {
+  background: #000;
 }
 
 .tarae-back {

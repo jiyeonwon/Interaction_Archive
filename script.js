@@ -6,6 +6,7 @@ const projectView = document.querySelector(".archive-stage");
 const scatterBack = document.querySelector(".scatter-back");
 const taraeView = document.querySelector(".tarae-view");
 const taraeBack = document.querySelector(".tarae-back");
+const taraeVideo = document.querySelector(".tarae-video");
 
 const projects = {
   counterweight: {
@@ -36,6 +37,7 @@ let scatterResizeObserver = null;
 let scatterResizeFrame = 0;
 let taraeTransitionTimer = 0;
 let archiveScrollPosition = { left: 0, top: 0 };
+let taraeVideoObserver = null;
 
 function usesTabletScatterLayout() {
   return activeProjectId === "scatter" && navigator.maxTouchPoints > 0 &&
@@ -82,6 +84,25 @@ function resetEmbeddedProject() {
   projectFrame.style.removeProperty("height");
 }
 
+function observeTaraeVideo() {
+  if (!taraeVideo || taraeVideoObserver) return;
+
+  taraeVideoObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && activeProjectId === "tarae") {
+      const playAttempt = taraeVideo.play();
+      playAttempt?.catch(() => {});
+      return;
+    }
+
+    taraeVideo.pause();
+  }, {
+    root: taraeView,
+    threshold: .1
+  });
+
+  taraeVideoObserver.observe(taraeVideo);
+}
+
 function openTaraePresentation(projectButton, { updateHash = true } = {}) {
   clearTimeout(taraeTransitionTimer);
   if (activeProjectId !== "tarae") {
@@ -102,6 +123,7 @@ function openTaraePresentation(projectButton, { updateHash = true } = {}) {
   requestAnimationFrame(() => {
     taraeView.classList.add("is-visible");
     taraeBack.focus({ preventScroll: true });
+    observeTaraeVideo();
   });
 
   if (updateHash && window.location.hash !== "#tarae") {
@@ -111,6 +133,7 @@ function openTaraePresentation(projectButton, { updateHash = true } = {}) {
 
 function closeTaraePresentation({ focusTarget, updateHash = true } = {}) {
   clearTimeout(taraeTransitionTimer);
+  taraeVideo?.pause();
   taraeView.classList.remove("is-visible");
   taraeView.setAttribute("aria-hidden", "true");
   archiveScreen.setAttribute("aria-hidden", "false");
