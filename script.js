@@ -4,6 +4,8 @@ const projectButtons = [...document.querySelectorAll(".project-link")];
 const projectFrame = document.querySelector(".project-frame");
 const projectView = document.querySelector(".archive-stage");
 const scatterBack = document.querySelector(".scatter-back");
+const taraeView = document.querySelector(".tarae-view");
+const taraeBack = document.querySelector(".tarae-back");
 
 const projects = {
   counterweight: {
@@ -22,12 +24,18 @@ const projects = {
   scatter: {
     title: "SCATTER!",
     src: "./scatter/index.html?v=23#home"
+  },
+  tarae: {
+    title: "TARAE",
+    presentation: true
   }
 };
 
 let activeProjectId = null;
 let scatterResizeObserver = null;
 let scatterResizeFrame = 0;
+let taraeTransitionTimer = 0;
+let archiveScrollPosition = { left: 0, top: 0 };
 
 function usesTabletScatterLayout() {
   return activeProjectId === "scatter" && navigator.maxTouchPoints > 0 &&
@@ -61,6 +69,71 @@ function observeScatterHeight() {
   syncScatterFrameHeight();
 }
 
+function resetEmbeddedProject() {
+  projectFrame.hidden = true;
+  projectFrame.removeAttribute("src");
+  projectFrame.title = "Interactive project";
+  projectView.setAttribute("aria-label", "Interactive project");
+  archiveScreen.classList.remove("has-active-project");
+  archiveScreen.classList.remove("has-scatter-project");
+  document.body.classList.remove("project-open");
+  scatterResizeObserver?.disconnect();
+  scatterResizeObserver = null;
+  projectFrame.style.removeProperty("height");
+}
+
+function openTaraePresentation(projectButton, { updateHash = true } = {}) {
+  clearTimeout(taraeTransitionTimer);
+  if (activeProjectId !== "tarae") {
+    archiveScrollPosition = { left: window.scrollX, top: window.scrollY };
+  }
+  resetEmbeddedProject();
+  projectButtons.forEach((button) => {
+    const isActive = button === projectButton;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-expanded", String(isActive));
+  });
+  activeProjectId = "tarae";
+  taraeView.hidden = false;
+  taraeView.setAttribute("aria-hidden", "false");
+  archiveScreen.setAttribute("aria-hidden", "true");
+  document.body.classList.add("tarae-open");
+  taraeView.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  requestAnimationFrame(() => {
+    taraeView.classList.add("is-visible");
+    taraeBack.focus({ preventScroll: true });
+  });
+
+  if (updateHash && window.location.hash !== "#tarae") {
+    history.pushState(null, "", "#tarae");
+  }
+}
+
+function closeTaraePresentation({ focusTarget, updateHash = true } = {}) {
+  clearTimeout(taraeTransitionTimer);
+  taraeView.classList.remove("is-visible");
+  taraeView.setAttribute("aria-hidden", "true");
+  archiveScreen.setAttribute("aria-hidden", "false");
+  document.body.classList.remove("tarae-open");
+  projectButtons.forEach((button) => {
+    button.classList.remove("is-active");
+    button.setAttribute("aria-expanded", "false");
+  });
+  activeProjectId = null;
+
+  if (updateHash && window.location.hash) {
+    history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  }
+
+  requestAnimationFrame(() => {
+    window.scrollTo({ ...archiveScrollPosition, behavior: "auto" });
+  });
+  taraeTransitionTimer = window.setTimeout(() => {
+    if (activeProjectId !== "tarae") taraeView.hidden = true;
+    focusTarget?.focus();
+  }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220);
+}
+
 function openProject(projectId, { updateHash = true } = {}) {
   const project = projects[projectId];
   const projectButton = projectButtons.find(
@@ -68,6 +141,15 @@ function openProject(projectId, { updateHash = true } = {}) {
   );
 
   if (!project || !projectButton) return;
+
+  if (project.presentation) {
+    openTaraePresentation(projectButton, { updateHash });
+    return;
+  }
+
+  if (activeProjectId === "tarae") {
+    closeTaraePresentation({ updateHash: false });
+  }
 
   if (activeProjectId !== projectId) {
     projectFrame.removeAttribute("src");
@@ -94,21 +176,16 @@ function openProject(projectId, { updateHash = true } = {}) {
 }
 
 function closeProject({ focusTarget, updateHash = true } = {}) {
-  projectFrame.hidden = true;
-  projectFrame.removeAttribute("src");
-  projectFrame.title = "Interactive project";
-  projectView.setAttribute("aria-label", "Interactive project");
+  if (activeProjectId === "tarae") {
+    closeTaraePresentation({ focusTarget, updateHash });
+    return;
+  }
+  resetEmbeddedProject();
   projectButtons.forEach((button) => {
     button.classList.remove("is-active");
     button.setAttribute("aria-expanded", "false");
   });
-  archiveScreen.classList.remove("has-active-project");
-  archiveScreen.classList.remove("has-scatter-project");
-  document.body.classList.remove("project-open");
   activeProjectId = null;
-  scatterResizeObserver?.disconnect();
-  scatterResizeObserver = null;
-  projectFrame.style.removeProperty("height");
 
   if (updateHash && window.location.hash) {
     history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
@@ -132,6 +209,7 @@ window.addEventListener("message", (event) => {
 
 archiveHome.addEventListener("click", () => closeProject({ focusTarget: archiveHome }));
 scatterBack.addEventListener("click", () => closeProject({ focusTarget: projectButtons.find((button) => button.dataset.project === "scatter") }));
+taraeBack.addEventListener("click", () => closeTaraePresentation({ focusTarget: projectButtons.find((button) => button.dataset.project === "tarae") }));
 
 window.addEventListener("hashchange", () => {
   const projectId = window.location.hash.slice(1);

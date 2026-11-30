@@ -87,10 +87,19 @@
 - `1000px` 이상 화면에서는 전체 iframe wrapper만 최대 `12px` 오른쪽으로 이동한다. 캔버스 내부 좌표와 비율은 변하지 않으며 가용 영역 밖으로 crop되지 않아야 한다.
 - 프로젝트가 선택되면 버튼에 `is-active`와 `aria-expanded="true"`를 적용한다.
 - 프로젝트 목록과 상세 전환은 하나의 공통 project registry와 하나의 `.project-frame` iframe을 재사용한다. 새 프로젝트를 위해 별도 상세 레이아웃을 만들지 않는다.
-- 등록 순서는 `01 Counterweight`, `02 Meting Ice`이며 모든 항목은 같은 row, typography, hover/focus/active 규칙을 사용한다.
+- 등록 순서는 `01 Counterweight`, `02 Meting Ice`, `03 SCATTER!`, `04 TARAE`이며 모든 항목은 같은 row, typography, hover/focus/active 규칙을 사용한다.
 - Meting Ice는 기존 `소과제 2/index.html`과 `sketch.js`를 `melting-ice.html`, `melting-ice.js`로 통합하고, 공통 iframe 안에서 실행한다.
 - Meting Ice의 TAP / RUB / HOLD / RESET은 원본 pointer event 구조를 유지해 mouse와 touch 입력을 함께 지원한다.
 - 각 프로젝트 iframe은 같은 grid column, 최대 폭, 중앙 정렬, 반응형 너비/높이 제한을 사용하며 프로젝트별 임의 위치나 padding override를 만들지 않는다.
+
+## TARAE presentation view
+
+- `04 TARAE`는 기존 프로젝트 row 스타일을 그대로 사용하며 클릭하면 아카이브 UI 대신 전체화면 발표 자료를 표시한다.
+- 원본 `1920 × 23050px` 단일 페이지 PDF는 `assets/tarae/tarae-presentation.pdf`에 보존한다.
+- 브라우저의 초대형 캔버스 제한을 피하기 위해 원본 PDF를 네이티브 폭의 6개 타일로 분할 렌더링하고, 타일은 여백 없이 세로로 연결한다.
+- 발표 자료는 뷰포트 너비 100%에 맞추고 높이는 원본 비율대로 확장한다. 화면 높이에 맞춘 축소, 가로 스크롤, PDF 기본 툴바는 사용하지 않는다.
+- `< Back` 버튼은 발표 자료의 좌측 상단에 고정하며, 닫을 때 기존 아카이브의 선택 상태와 스크롤 위치를 복원한다.
+- 진입할 때 발표 자료 스크롤은 항상 최상단으로 초기화하고, 진입·복귀에는 `220ms` 페이드 전환을 사용한다.
 
 ## Project detail navigation
 

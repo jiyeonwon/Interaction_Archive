@@ -26,6 +26,7 @@ CSS/JS/이미지와 iframe은 기존 상대 경로를 그대로 사용합니다.
 - `/Interaction_Archive/#counterweight`
 - `/Interaction_Archive/#melting-ice`
 - `/Interaction_Archive/#scatter`
+- `/Interaction_Archive/#tarae`
 - `/Interaction_Archive/counterweight.html`
 - `/Interaction_Archive/melting-ice.html`
 - `/Interaction_Archive/scatter/index.html#home`

@@ -446,3 +446,110 @@ body.project-open:has(.archive-screen.has-scatter-project) {
   transform: none;
   background: #d9ff5c;
 }
+
+/* TARAE is presented as one continuous, full-screen archive document. */
+.archive-screen {
+  transition: opacity .22s ease, visibility 0s linear;
+}
+
+.tarae-view {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  -webkit-overflow-scrolling: touch;
+  transition: opacity .22s ease, visibility 0s linear .22s;
+}
+
+.tarae-view[hidden] {
+  display: none;
+}
+
+.tarae-view.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.tarae-document {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+  background: #000;
+}
+
+.tarae-document img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tarae-back {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(20px, env(safe-area-inset-left));
+  z-index: 110;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  background: #000;
+  color: #fff;
+  font: 400 clamp(14px, .833333vw, 16px)/1.4 "Inter", Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity .18s ease;
+}
+
+.tarae-back:hover {
+  opacity: .62;
+}
+
+.tarae-back:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 3px;
+}
+
+body.tarae-open {
+  overflow: hidden;
+}
+
+body.tarae-open .archive-screen {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.tarae-open .archive-divider {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .tarae-back {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-screen,
+  .tarae-view {
+    transition: none;
+  }
+}
