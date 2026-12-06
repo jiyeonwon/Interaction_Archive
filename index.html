@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anta&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="style.css?v=33">
   <script src="./p5.min.js"></script>
   <script src="sketch.js"></script>
-  <script src="script.js?v=30" defer></script>
+  <script src="script.js?v=31" defer></script>
 </head>
 <body>
   <main class="archive-screen" aria-labelledby="archive-title">
@@ -100,25 +100,17 @@
       <img src="assets/tarae/tarae-05.png?v=5166da7" alt="" width="1920" height="4096" loading="eager" decoding="async">
       <img src="assets/tarae/tarae-06.png?v=5166da7" alt="" width="1920" height="2570" loading="eager" decoding="async">
       <div class="tarae-video-shell">
-        <video
+        <iframe
           class="tarae-video"
-          width="1440"
-          height="864"
-          controls
-          playsinline
-          preload="metadata"
-          poster="assets/tarae/tarae-video-poster.jpg"
-          aria-label="TARAE 웹사이트 작동 화면 녹화"
-        >
-          <source src="assets/tarae/video-hls/stream.m3u8" type="application/vnd.apple.mpegurl">
-          <source src="assets/tarae/tarae-screen-recording.mp4?v=2" type="video/mp4">
-        </video>
-        <button class="tarae-video-center-play" type="button" aria-label="영상 재생">
-          <svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
-            <circle cx="36" cy="36" r="33" fill="rgba(0, 0, 0, .3)" stroke="currentColor" stroke-width="2"></circle>
-            <path d="M30 24.5 50 36 30 47.5Z" fill="currentColor"></path>
-          </svg>
-        </button>
+          width="1920"
+          height="1080"
+          src="https://www.youtube-nocookie.com/embed/HFUzsIaRLvE?rel=0&amp;enablejsapi=1"
+          title="TARAE 웹사이트 작동 영상"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
       </div>
     </div>
   </section>

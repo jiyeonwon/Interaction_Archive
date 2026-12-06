@@ -6,8 +6,7 @@ const projectView = document.querySelector(".archive-stage");
 const scatterBack = document.querySelector(".scatter-back");
 const taraeView = document.querySelector(".tarae-view");
 const taraeBack = document.querySelector(".tarae-back");
-const taraeVideo = document.querySelector(".tarae-video");
-const taraeVideoCenterPlay = document.querySelector(".tarae-video-center-play");
+const taraeVideoFrame = document.querySelector(".tarae-video");
 
 const projects = {
   counterweight: {
@@ -85,29 +84,25 @@ function resetEmbeddedProject() {
   projectFrame.style.removeProperty("height");
 }
 
+function pauseTaraeVideo() {
+  taraeVideoFrame?.contentWindow?.postMessage(JSON.stringify({
+    event: "command",
+    func: "pauseVideo",
+    args: []
+  }), "https://www.youtube-nocookie.com");
+}
+
 function observeTaraeVideo() {
-  if (!taraeVideo || taraeVideoObserver) return;
+  if (!taraeVideoFrame || taraeVideoObserver) return;
 
   taraeVideoObserver = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting || activeProjectId !== "tarae") taraeVideo.pause();
+    if (!entry.isIntersecting || activeProjectId !== "tarae") pauseTaraeVideo();
   }, {
     root: taraeView,
     threshold: .1
   });
 
-  taraeVideoObserver.observe(taraeVideo);
-}
-
-function syncTaraeVideoPlayButton() {
-  if (!taraeVideo || !taraeVideoCenterPlay) return;
-  const isVisible = taraeVideo.paused && !taraeVideo.ended;
-  taraeVideoCenterPlay.classList.toggle("is-hidden", !isVisible);
-  taraeVideoCenterPlay.setAttribute("aria-hidden", String(!isVisible));
-}
-
-function playTaraeVideo() {
-  const playAttempt = taraeVideo?.play();
-  playAttempt?.catch(() => {});
+  taraeVideoObserver.observe(taraeVideoFrame);
 }
 
 function openTaraePresentation(projectButton, { updateHash = true } = {}) {
@@ -124,9 +119,6 @@ function openTaraePresentation(projectButton, { updateHash = true } = {}) {
   activeProjectId = "tarae";
   taraeView.hidden = false;
   taraeView.setAttribute("aria-hidden", "false");
-  if (taraeVideo?.readyState === HTMLMediaElement.HAVE_NOTHING) {
-    taraeVideo.load();
-  }
   archiveScreen.setAttribute("aria-hidden", "true");
   document.body.classList.add("tarae-open");
   taraeView.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -143,7 +135,7 @@ function openTaraePresentation(projectButton, { updateHash = true } = {}) {
 
 function closeTaraePresentation({ focusTarget, updateHash = true } = {}) {
   clearTimeout(taraeTransitionTimer);
-  taraeVideo?.pause();
+  pauseTaraeVideo();
   taraeView.classList.remove("is-visible");
   taraeView.setAttribute("aria-hidden", "true");
   archiveScreen.setAttribute("aria-hidden", "false");
@@ -243,11 +235,6 @@ window.addEventListener("message", (event) => {
 archiveHome.addEventListener("click", () => closeProject({ focusTarget: archiveHome }));
 scatterBack.addEventListener("click", () => closeProject({ focusTarget: projectButtons.find((button) => button.dataset.project === "scatter") }));
 taraeBack.addEventListener("click", () => closeTaraePresentation({ focusTarget: projectButtons.find((button) => button.dataset.project === "tarae") }));
-taraeVideoCenterPlay?.addEventListener("click", playTaraeVideo);
-taraeVideo?.addEventListener("play", syncTaraeVideoPlayButton);
-taraeVideo?.addEventListener("pause", syncTaraeVideoPlayButton);
-taraeVideo?.addEventListener("ended", syncTaraeVideoPlayButton);
-syncTaraeVideoPlayButton();
 
 window.addEventListener("hashchange", () => {
   const projectId = window.location.hash.slice(1);
