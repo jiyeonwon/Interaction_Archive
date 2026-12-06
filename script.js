@@ -38,6 +38,7 @@ let scatterResizeFrame = 0;
 let taraeTransitionTimer = 0;
 let archiveScrollPosition = { left: 0, top: 0 };
 let taraeVideoObserver = null;
+let taraeVideoUiReleaseTimer = 0;
 
 function usesTabletScatterLayout() {
   return activeProjectId === "scatter" && navigator.maxTouchPoints > 0 &&
@@ -103,6 +104,23 @@ function observeTaraeVideo() {
   });
 
   taraeVideoObserver.observe(taraeVideoFrame);
+}
+
+function cancelTaraeVideoUiRelease() {
+  clearTimeout(taraeVideoUiReleaseTimer);
+}
+
+function scheduleTaraeVideoUiRelease() {
+  cancelTaraeVideoUiRelease();
+  taraeVideoUiReleaseTimer = window.setTimeout(() => {
+    if (!taraeVideoFrame || taraeVideoFrame.matches(":hover")) return;
+
+    taraeVideoFrame.blur();
+    taraeVideoFrame.style.pointerEvents = "none";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      taraeVideoFrame.style.removeProperty("pointer-events");
+    }));
+  }, 700);
 }
 
 function openTaraePresentation(projectButton, { updateHash = true } = {}) {
@@ -235,6 +253,8 @@ window.addEventListener("message", (event) => {
 archiveHome.addEventListener("click", () => closeProject({ focusTarget: archiveHome }));
 scatterBack.addEventListener("click", () => closeProject({ focusTarget: projectButtons.find((button) => button.dataset.project === "scatter") }));
 taraeBack.addEventListener("click", () => closeTaraePresentation({ focusTarget: projectButtons.find((button) => button.dataset.project === "tarae") }));
+taraeVideoFrame?.addEventListener("pointerenter", cancelTaraeVideoUiRelease);
+taraeVideoFrame?.addEventListener("pointerleave", scheduleTaraeVideoUiRelease);
 
 window.addEventListener("hashchange", () => {
   const projectId = window.location.hash.slice(1);
